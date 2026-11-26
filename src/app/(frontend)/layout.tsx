@@ -322,7 +322,7 @@ fbq('init', '${metaPixelId}');`,
               // Our own event tracking covers clicks; don't let Meta auto-collect
               // them a second time.
               autoConfig: true,
-              debug: true,
+              debug: false,
               ...(process.env.DEVALON_CAPI_TEST_EVENT_CODE
                 ? {
                     capi_test_event_code:
