@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
+import { devalonHeadersConfig } from "@devalon.dev/credits/next";
+import { devalonHeaderConfig } from "./src/lib/devalon";
 
 const nextConfig: NextConfig = {
   trailingSlash: false,
@@ -65,6 +67,11 @@ const nextConfig: NextConfig = {
             value: 'public, max-age=31536000, immutable'
           }
         ]
+      },
+      {
+        // Devalon technology-partner provenance (operational metadata, not SEO).
+        source: '/(.*)',
+        headers: devalonHeadersConfig(devalonHeaderConfig),
       }
     ]
   }

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { DevalonBacklink } from '@devalon.dev/credits/next';
+import { siteUrl } from '@/lib/devalon';
 import './globals.css';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
@@ -17,9 +19,6 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
 });
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://redcoreconcrete.com';
 
 const metaPixelId =
   process.env.NEXT_PUBLIC_META_PIXEL_ID || '1120187307040000';
@@ -74,8 +73,7 @@ export const metadata: Metadata = {
     'concrete services Springfield MA',
     'concrete contractor Western MA',
   ],
-  authors: [{ name: 'REDCORE' }],
-  creator: 'REDCORE',
+  // Devalon owns author/creator; this site only declares its own publisher.
   publisher: 'REDCORE',
   formatDetection: {
     email: false,
@@ -307,6 +305,7 @@ fbq('init', '${metaPixelId}');`,
         />
         <link rel="llms" href="/llms.txt" />
         <link rel="llms-full" href="/llms-full.txt" />
+        <link rel="humans" href="/humans.txt" />
       </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
@@ -338,7 +337,15 @@ fbq('init', '${metaPixelId}');`,
             {isProduction && <AnalyticsProvider />}
             <Navbar />
             <main>{children}</main>
-            <Footer />
+            <Footer
+              credit={
+                <DevalonBacklink
+                  site_url={siteUrl}
+                  locale="en"
+                  className="mt-2 text-base text-[#8a8989]"
+                />
+              }
+            />
             <ScrollDownIndicator />
           </QuoteDialogProvider>
         </TooltipProvider>

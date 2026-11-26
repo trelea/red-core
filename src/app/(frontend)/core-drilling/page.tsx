@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import DevalonCredit from '@/components/devalon-credit';
+import { siteUrl } from '@/lib/devalon';
 import Hero from '@/components/hero';
 import OurServices from '@/components/our-services';
 import { OurProjects } from '@/components/our-projects';
@@ -11,9 +13,6 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { getProjects } from '@/lib/projects';
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://redcoreconcrete.com';
 
 // Revalidate so CMS edits to projects appear without a redeploy (ISR).
 export const revalidate = 60;
@@ -72,7 +71,6 @@ const serviceJsonLd = [
     serviceType: 'Concrete Core Drilling & Coring',
     description:
       'Precision diamond core drilling of perfectly round holes in concrete, brick, CMU block, and stone for pipes, cables, HVAC ventilation, and utility lines across Massachusetts.',
-    provider: { '@type': 'LocalBusiness', '@id': `${siteUrl}/#business` },
     areaServed: [
       'Agawam, MA',
       'Springfield, MA',
@@ -140,6 +138,7 @@ export default async function CoreDrillingPage() {
   const projects = await getProjects('core-drilling-projects');
   return (
     <>
+      <DevalonCredit pagePath="/core-drilling" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

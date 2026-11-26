@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import DevalonCredit from '@/components/devalon-credit';
+import { siteUrl } from '@/lib/devalon';
 import Hero from '@/components/hero';
 import { OurProjects } from '@/components/our-projects';
 import OurServices from '@/components/our-services';
@@ -11,9 +13,6 @@ import {
   Truck,
 } from 'lucide-react';
 import { getProjects } from '@/lib/projects';
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://redcoreconcrete.com';
 
 // Revalidate so CMS edits to projects appear without a redeploy (ISR).
 export const revalidate = 60;
@@ -70,7 +69,6 @@ const serviceJsonLd = [
     serviceType: 'Controlled Concrete Demolition & Removal',
     description:
       'Controlled removal of concrete sections, steps, slabs, and walls without damaging surrounding structures. Clean and safe process for renovations and repairs across Massachusetts.',
-    provider: { '@type': 'LocalBusiness', '@id': `${siteUrl}/#business` },
     areaServed: [
       'Agawam, MA',
       'Springfield, MA',
@@ -139,6 +137,7 @@ export default async function DemolitionCuttingPage() {
   const projects = await getProjects('demolition-cutting-projects');
   return (
     <>
+      <DevalonCredit pagePath="/demolition-cutting" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

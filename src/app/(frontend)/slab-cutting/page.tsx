@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import DevalonCredit from '@/components/devalon-credit';
+import { siteUrl } from '@/lib/devalon';
 import Hero from '@/components/hero';
 import { OurProjects } from '@/components/our-projects';
 import OurServices from '@/components/our-services';
@@ -11,9 +13,6 @@ import {
   Wrench,
 } from 'lucide-react';
 import { getProjects } from '@/lib/projects';
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://redcoreconcrete.com';
 
 // Revalidate so CMS edits to projects appear without a redeploy (ISR).
 export const revalidate = 60;
@@ -75,7 +74,6 @@ const serviceJsonLd = [
     serviceType: 'Concrete Slab Cutting, Asphalt Saw Cutting & Flat Sawing',
     description:
       'Cutting concrete slabs and asphalt surfaces to access underground pipes or utilities. Ideal for plumbing repairs, drain replacement, HVAC pads, basement modifications, and asphalt driveway or parking lot modifications across Massachusetts.',
-    provider: { '@type': 'LocalBusiness', '@id': `${siteUrl}/#business` },
     areaServed: [
       'Agawam, MA',
       'Springfield, MA',
@@ -143,6 +141,7 @@ export default async function SlabCuttingPage() {
   const projects = await getProjects('slab-cutting-projects');
   return (
     <>
+      <DevalonCredit pagePath="/slab-cutting" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

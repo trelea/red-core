@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import DevalonCredit from '@/components/devalon-credit';
+import { siteUrl } from '@/lib/devalon';
 import Hero from '@/components/hero';
 import { OurProjects } from '@/components/our-projects';
 import OurServices from '@/components/our-services';
@@ -11,9 +13,6 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { getProjects } from '@/lib/projects';
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://redcoreconcrete.com';
 
 // Revalidate so CMS edits to projects appear without a redeploy (ISR).
 export const revalidate = 60;
@@ -69,7 +68,6 @@ const serviceJsonLd = [
     serviceType: 'Concrete Wall Sawing, Door & Egress Window Cutting',
     description:
       'Heavy-duty track wall saw cutting for doorways, egress windows, and large structural openings in poured concrete and foundation walls across Massachusetts.',
-    provider: { '@type': 'LocalBusiness', '@id': `${siteUrl}/#business` },
     areaServed: [
       'Agawam, MA',
       'Springfield, MA',
@@ -138,6 +136,7 @@ export default async function WallSawCuttingPage() {
   const projects = await getProjects('wall-saw-cutting-projects');
   return (
     <>
+      <DevalonCredit pagePath="/wall-saw-cutting" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}

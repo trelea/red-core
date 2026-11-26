@@ -93,7 +93,11 @@ interface CapturedFields {
   email: string;
 }
 
-export default function Footer() {
+export default function Footer({
+  credit,
+}: {
+  credit?: React.ReactNode;
+}) {
   const { openQuote } = useQuoteDialog();
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
@@ -500,6 +504,7 @@ export default function Footer() {
               <p className="text-base text-[#8a8989]">
                 Copyrights © REDCORE {year}
               </p>
+              {credit}
             </div>
           </div>
 

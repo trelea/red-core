@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import DevalonCredit from '@/components/devalon-credit';
+import { siteUrl } from '@/lib/devalon';
 import AboutUs from '@/components/about-us';
 import Feedbacks from '@/components/feedbacks';
 import Hero from '@/components/hero';
@@ -13,9 +15,6 @@ import {
   Phone,
   Wrench,
 } from 'lucide-react';
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://redcoreconcrete.com';
 
 export const metadata: Metadata = {
   alternates: {
@@ -63,6 +62,7 @@ const homeFaqItems: FaqItem[] = [
 export default function Home() {
   return (
     <>
+      <DevalonCredit />
       <Hero />
       <OurServices />
       <WhyChooseUs />
