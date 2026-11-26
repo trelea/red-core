@@ -1,10 +1,7 @@
 interface Window {
   dataLayer?: unknown[];
-  fbq?: (
-    command: 'init' | 'track' | 'trackCustom',
-    eventNameOrId: string,
-    params?: Record<string, unknown>,
-    options?: { eventID?: string },
-  ) => void;
+  /** Meta Pixel stub. Devalon uses trackSingle/trackSingleCustom; the legacy
+   *  stack also calls these forms so events stay on their own pixel. */
+  fbq?: (...args: unknown[]) => void;
   _fbq?: unknown;
 }

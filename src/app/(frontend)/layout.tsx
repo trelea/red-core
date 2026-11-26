@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { DevalonBacklink } from '@devalon.dev/credits/next';
+import { DevalonSignal } from '@devalon.dev/credits/signals';
 import { siteUrl } from '@/lib/devalon';
 import './globals.css';
 import Navbar from '@/components/navbar';
@@ -20,8 +21,13 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-const metaPixelId =
-  process.env.NEXT_PUBLIC_META_PIXEL_ID || '1120187307040000';
+const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || '1120187307040000';
+
+// Devalon's Meta Pixel is separate from the legacy pixel above. If the env var
+// is missing or invalid we render nothing and signal() becomes a safe no-op.
+const devalonPixelId = process.env.NEXT_PUBLIC_DEVALON_PIXEL_ID || '';
+const devalonSignalsEnabled = /^\d+$/.test(devalonPixelId);
+
 const metaTrackingEnabled =
   process.env.META_TRACKING_ENABLED !== 'false' &&
   process.env.NEXT_PUBLIC_META_TRACKING_ENABLED !== 'false';
@@ -30,8 +36,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default:
-      'REDCORE | Concrete Cutting & Core Drilling Across Massachusetts',
+    default: 'REDCORE | Concrete Cutting & Core Drilling Across Massachusetts',
     template: '%s | REDCORE',
   },
   description:
@@ -310,6 +315,23 @@ fbq('init', '${metaPixelId}');`,
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        {devalonSignalsEnabled && (
+          <DevalonSignal
+            meta={{
+              pixel_id: devalonPixelId,
+              // Our own event tracking covers clicks; don't let Meta auto-collect
+              // them a second time.
+              autoConfig: true,
+              debug: true,
+              ...(process.env.DEVALON_CAPI_TEST_EVENT_CODE
+                ? {
+                    capi_test_event_code:
+                      process.env.DEVALON_CAPI_TEST_EVENT_CODE,
+                  }
+                : {}),
+            }}
+          />
+        )}
         {isProduction && (
           <noscript>
             <iframe

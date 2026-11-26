@@ -1,6 +1,6 @@
 /**
  * Single source of truth for the Devalon technology-partner attribution.
- * Only the credit / metadata primitives are used — no signals/tracking.
+ * Signals (client-side tracking) are configured separately in devalon-signals.ts.
  */
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || 'https://redcoreconcrete.com';

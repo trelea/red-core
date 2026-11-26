@@ -54,7 +54,7 @@ export function NavbarMobileMenu() {
     if (id === 'quote') {
       openQuote('mobile_menu');
     } else {
-      scrollToSection(e, id);
+      scrollToSection(e, id, 'top', 'mobile_menu');
     }
     setOpen(false);
   };

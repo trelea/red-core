@@ -49,8 +49,13 @@ export function scrollToId(id: string, align: 'center' | 'top' = 'top') {
   }
 }
 
-export function scrollToSection(e: React.MouseEvent, id: string, align: 'center' | 'top' = 'top') {
-  trackNavScrollToSection(id);
+export function scrollToSection(
+  e: React.MouseEvent,
+  id: string,
+  align: 'center' | 'top' = 'top',
+  location = 'unknown',
+) {
+  trackNavScrollToSection(id, location);
   const el = document.getElementById(id);
   if (el) {
     e.preventDefault();

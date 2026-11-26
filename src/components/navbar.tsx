@@ -76,7 +76,7 @@ export default function Navbar() {
                 ) : (
                   <a
                     href={`/#${item.id}`}
-                    onClick={(e) => scrollToSection(e, item.id)}
+                    onClick={(e) => scrollToSection(e, item.id, 'top', 'navbar')}
                     className={itemClass}
                   >
                     {item.label}

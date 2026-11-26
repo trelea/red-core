@@ -1,9 +1,18 @@
 'use client';
 
+import {
+  consumeServiceEntry,
+  devalonSignal,
+  rememberServiceEntry,
+  toDevalonUserData,
+} from '@/lib/devalon-signals';
+
 const META_TRACKING_ENABLED =
   process.env.META_TRACKING_ENABLED !== 'false' &&
   process.env.NEXT_PUBLIC_META_TRACKING_ENABLED !== 'false';
 const IS_DEV = process.env.NODE_ENV === 'development';
+const LEGACY_PIXEL_ID =
+  process.env.NEXT_PUBLIC_META_PIXEL_ID || '1120187307040000';
 
 export interface UserContactInfo {
   fullName?: string;
@@ -916,6 +925,12 @@ export function trackUnifiedEvent(options: UnifiedEventOptions): string {
     });
   }
 
+  // DevalonSignal's canonical bootstrap already fires the single PageView for
+  // every pixel on the page. Don't add a second (undeduped) browser/CAPI copy.
+  if (options.event === 'page_view') {
+    return eventId;
+  }
+
   // Only run Meta Pixel + Meta CAPI when META_TRACKING_ENABLED is true (or in dev mode for server terminal logging)
   if (!META_TRACKING_ENABLED && !IS_DEV) {
     return eventId;
@@ -927,15 +942,25 @@ export function trackUnifiedEvent(options: UnifiedEventOptions): string {
   const customEventId = `${eventId}_custom`;
 
   if (META_TRACKING_ENABLED && pixelAvailable && window.fbq) {
+    // trackSingle keeps legacy events on the legacy pixel. Generic track()/-
+    // trackCustom() would also broadcast to Devalon's pixel on the shared fbq.
     if (options.metaStandardEvent) {
-      window.fbq('track', options.metaStandardEvent, baseParams, {
-        eventID: eventId,
-      });
+      window.fbq(
+        'trackSingle',
+        LEGACY_PIXEL_ID,
+        options.metaStandardEvent,
+        baseParams,
+        { eventID: eventId },
+      );
     }
     if (options.event !== options.metaStandardEvent) {
-      window.fbq('trackCustom', options.event, baseParams, {
-        eventID: customEventId,
-      });
+      window.fbq(
+        'trackSingleCustom',
+        LEGACY_PIXEL_ID,
+        options.event,
+        baseParams,
+        { eventID: customEventId },
+      );
     }
   }
 
@@ -1060,6 +1085,14 @@ export function trackViewService(serviceName: string, pagePath: string): void {
       page_path: pagePath,
     },
   });
+  devalonSignal('ViewContent', {
+    content_ids: [pagePath.replace(/^\//, '')],
+    content_name: serviceName,
+    content_category: 'service_page',
+    ...(consumeServiceEntry(pagePath)
+      ? { entry_point: 'services_card' }
+      : {}),
+  });
 }
 
 /** 3. Service Card Button Click ("View services" in OurServices section) */
@@ -1078,6 +1111,13 @@ export function trackServiceCardClick(
       destination_url: destinationUrl,
     },
   });
+
+  rememberServiceEntry(destinationUrl);
+  devalonSignal('CtaClick', {
+    service_name: serviceName,
+    destination_url: destinationUrl,
+    location: 'services_section',
+  });
 }
 
 /** 4. Open "Get a Quote" Modal */
@@ -1089,6 +1129,10 @@ export function trackQuoteModalOpen(triggerLocation = 'unknown'): void {
       trigger_location: triggerLocation,
       content_name: 'Get a Same-Day Quote Modal',
     },
+  });
+  devalonSignal('InitiateCheckout', {
+    trigger_location: triggerLocation,
+    content_name: 'Get a Same-Day Quote',
   });
 }
 
@@ -1251,7 +1295,7 @@ export function trackFormConversion(
     callback_day: details?.callbackDay,
     callback_time: details?.callbackTime,
   });
-  return trackUnifiedEvent({
+  const eventId = trackUnifiedEvent({
     event: 'form_submission',
     ga4StandardEvent: 'generate_lead',
     metaStandardEvent: 'Lead',
@@ -1269,6 +1313,24 @@ export function trackFormConversion(
       currency: 'USD',
     },
   });
+
+  // Devalon owns this conversion for its own pixel. No eventId is passed:
+  // signal() generates one and reuses it for Pixel + CAPI deduplication.
+  devalonSignal(
+    'Lead',
+    {
+      form_type: formType,
+      content_name:
+        formType === 'quote' ? 'Quote Request' : 'Consultation Request',
+      service_name: details?.service,
+      offer_name: details?.offer,
+      callback_day: details?.callbackDay,
+      callback_time: details?.callbackTime,
+    },
+    { userData: toDevalonUserData(details?.userData) },
+  );
+
+  return eventId;
 }
 
 /** 10. Phone Click */
@@ -1283,6 +1345,10 @@ export function trackPhoneClick(clickLocation = 'unknown'): void {
       click_location: clickLocation,
     },
   });
+  devalonSignal('Contact', {
+    contact_method: 'phone',
+    click_location: clickLocation,
+  });
 }
 
 /** 11. Email Click or Copy */
@@ -1296,6 +1362,10 @@ export function trackEmailClick(clickLocation = 'unknown'): void {
       email_address: 'redcoreusa@gmail.com',
       click_location: clickLocation,
     },
+  });
+  devalonSignal('Contact', {
+    contact_method: 'email',
+    click_location: clickLocation,
   });
 }
 
@@ -1438,12 +1508,20 @@ export function trackOfferSlideChange(
 }
 
 /** 19. Navbar / Footer Scroll-to-Section Click */
-export function trackNavScrollToSection(targetSection: string): void {
+export function trackNavScrollToSection(
+  targetSection: string,
+  location = 'unknown',
+): void {
   trackUnifiedEvent({
     event: 'nav_scroll_to_section',
     params: {
       target_section: targetSection,
+      location,
     },
+  });
+  devalonSignal('NavClick', {
+    target_section: targetSection,
+    location,
   });
 }
 

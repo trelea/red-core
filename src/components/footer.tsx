@@ -439,7 +439,7 @@ export default function Footer({
                           onClick={(e) =>
                             id === 'quote'
                               ? (e.preventDefault(), openQuote('footer'))
-                              : scrollToSection(e, id)
+                              : scrollToSection(e, id, 'top', 'footer')
                           }
                           className="text-base text-black transition-colors hover:text-[#c70017]"
                         >
