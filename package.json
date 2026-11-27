@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --turbo -H 192.168.1.7",
+    "dev": "export NODE_ENV=development && next dev --turbo -H 192.168.1.7",
     "build": "next build",
-    "start": "next start",
+    "start": "export NODE_ENV=production && next start",
     "lint": "eslint",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",
-    "@devalon.dev/credits": "^1.1.5",
+    "@devalon.dev/credits": "^2.0.0",
     "@payloadcms/db-sqlite": "3.85.1",
     "@payloadcms/next": "3.85.1",
     "@payloadcms/richtext-lexical": "3.85.1",

@@ -29,7 +29,7 @@ export async function GET() {
       secret,
       pixel_id: pixelId,
       origin,
-      debug: false,
+      logs: process.env.NODE_ENV === 'development',
     });
     return new Response(jwt, {
       headers: { ...NO_STORE, 'Content-Type': 'text/plain; charset=utf-8' },

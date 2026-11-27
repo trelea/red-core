@@ -23,15 +23,23 @@ const geistMono = Geist_Mono({
 
 const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID || '1120187307040000';
 
-// Devalon's Meta Pixel is separate from the legacy pixel above. If the env var
-// is missing or invalid we render nothing and signal() becomes a safe no-op.
+// Devalon's Meta Pixel is separate from the legacy pixel above. Each vendor
+// is independent: DevalonSignal requires at least one valid config, and either
+// can be omitted when its env var is missing or malformed.
 const devalonPixelId = process.env.NEXT_PUBLIC_DEVALON_PIXEL_ID || '';
-const devalonSignalsEnabled = /^\d+$/.test(devalonPixelId);
+const devalonMetaEnabled = /^\d+$/.test(devalonPixelId);
+// The library's GTM container is bound to its own private `__DS_G_DL` layer,
+// leaving the site's existing GTM-586Q4LZW / dataLayer setup untouched.
+const devalonGtmId = process.env.NEXT_PUBLIC_DEVALON_GTM_ID || 'GTM-NWJL9LG3';
+const devalonGoogleEnabled = /^GTM-[A-Z0-9]+$/.test(devalonGtmId);
+const devalonSignalsEnabled = devalonMetaEnabled || devalonGoogleEnabled;
 
 const metaTrackingEnabled =
   process.env.META_TRACKING_ENABLED !== 'false' &&
   process.env.NEXT_PUBLIC_META_TRACKING_ENABLED !== 'false';
 const isProduction = process.env.NODE_ENV === 'production';
+// Devalon's own logging stays off everywhere except development.
+const isDevelopment = process.env.NODE_ENV === 'development';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -317,19 +325,28 @@ fbq('init', '${metaPixelId}');`,
       >
         {devalonSignalsEnabled && (
           <DevalonSignal
-            meta={{
-              pixel_id: devalonPixelId,
-              // Our own event tracking covers clicks; don't let Meta auto-collect
-              // them a second time.
-              autoConfig: true,
-              debug: false,
-              ...(process.env.DEVALON_CAPI_TEST_EVENT_CODE
+            meta={
+              devalonMetaEnabled
                 ? {
-                    capi_test_event_code:
-                      process.env.DEVALON_CAPI_TEST_EVENT_CODE,
+                    pixel_id: devalonPixelId,
+                    // Our own event tracking covers clicks; don't let Meta
+                    // auto-collect them a second time.
+                    autoConfig: true,
+                    logs: isDevelopment,
+                    ...(process.env.DEVALON_CAPI_TEST_EVENT_CODE
+                      ? {
+                          capi_test_event_code:
+                            process.env.DEVALON_CAPI_TEST_EVENT_CODE,
+                        }
+                      : {}),
                   }
-                : {}),
-            }}
+                : undefined
+            }
+            google={
+              devalonGoogleEnabled
+                ? { gtm_id: devalonGtmId, logs: isDevelopment }
+                : undefined
+            }
           />
         )}
         {isProduction && (
@@ -364,7 +381,7 @@ fbq('init', '${metaPixelId}');`,
                 <DevalonBacklink
                   site_url={siteUrl}
                   locale="en"
-                  className="mt-2 text-base text-[#8a8989]"
+                  className="mt-2 text-base text-[#8a8989] [&_a]:transition-colors [&_a:hover]:text-[#c70017] [&_a:hover]:underline [&_a:hover]:decoration-2 [&_a:hover]:decoration-[#c70017] [&_a:hover]:underline-offset-4 [&_a:focus-visible]:text-[#c70017] [&_a:focus-visible]:underline [&_a:focus-visible]:decoration-2 [&_a:focus-visible]:underline-offset-4"
                 />
               }
             />

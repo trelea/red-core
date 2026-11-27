@@ -2,6 +2,7 @@
 
 import {
   consumeServiceEntry,
+  devalonGoogleSignal,
   devalonSignal,
   rememberServiceEntry,
   toDevalonUserData,
@@ -925,6 +926,19 @@ export function trackUnifiedEvent(options: UnifiedEventOptions): string {
     });
   }
 
+  // 1b. Mirror into Devalon's own GTM container (private __DS_G_DL layer).
+  // It is a separate container from the one above, so this does not duplicate
+  // GA4/Ads tags, and GTM needs no event id (unlike Meta's CAPI dedup).
+  // This also runs for page_view: the library only pushes gtm.js init, not a
+  // page view. Emitting before the early return below is deliberate.
+  devalonGoogleSignal(options.event, baseParams);
+  if (options.ga4StandardEvent && options.ga4StandardEvent !== options.event) {
+    devalonGoogleSignal(options.ga4StandardEvent, {
+      ...baseParams,
+      custom_event_name: options.event,
+    });
+  }
+
   // DevalonSignal's canonical bootstrap already fires the single PageView for
   // every pixel on the page. Don't add a second (undeduped) browser/CAPI copy.
   if (options.event === 'page_view') {
@@ -1315,7 +1329,7 @@ export function trackFormConversion(
   });
 
   // Devalon owns this conversion for its own pixel. No eventId is passed:
-  // signal() generates one and reuses it for Pixel + CAPI deduplication.
+  // signal.meta.emit() generates one and reuses it for Pixel + CAPI deduplication.
   devalonSignal(
     'Lead',
     {

@@ -640,10 +640,10 @@
   resolved "https://registry.npmjs.org/@date-fns/tz/-/tz-1.2.0.tgz"
   integrity sha512-LBrd7MiJZ9McsOgxqWX7AaxrDjcFVjWH/tIKJd7pnR7McaslGYOP1QmmiBXdJH/H/yLCT+rcQ7FaPBUxRGUtrg==
 
-"@devalon.dev/credits@^1.1.5":
-  version "1.1.5"
-  resolved "https://registry.npmjs.org/@devalon.dev/credits/-/credits-1.1.5.tgz"
-  integrity sha512-CZbPzuzDLVgkF8BkaoGLnfvyt6liyKWwaEXF42g7OXAcOHHsiSOOoGw7zKNUc9MrXH4XZZGUm+sr3rwYXY2IJw==
+"@devalon.dev/credits@^2.0.0":
+  version "2.0.0"
+  resolved "https://registry.npmjs.org/@devalon.dev/credits/-/credits-2.0.0.tgz"
+  integrity sha512-GVI2l3XeycslnfJWR8/cspW/oRzHCcCqT8XW0eWnJBHyQpUWK11Dm113eZtcgfcw780RT8VSnWa1sRWBU02ynQ==
 
 "@dnd-kit/accessibility@^3.1.1":
   version "3.1.1"

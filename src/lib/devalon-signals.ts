@@ -3,14 +3,19 @@
 import {
   set_signal_jwt_provider,
   signal,
+  type devalon_google_emit_options,
   type devalon_signal_options,
   type devalon_user_data,
 } from '@devalon.dev/credits/signals';
 
+// Every Devalon provider is silent outside development. Override per-call
+// options so no call site can accidentally enable logs in production.
+const isDevelopment = process.env.NODE_ENV === 'development';
+
 /**
  * The signing secret never leaves the server. Register the provider once on
- * the client so every signal() gets a fresh short-lived JWT automatically
- * (including retries after a token rejection).
+ * the client so every signal.meta.emit() gets a fresh short-lived JWT
+ * automatically (including retries after a token rejection).
  */
 if (typeof window !== 'undefined') {
   set_signal_jwt_provider(async () => {
@@ -24,13 +29,33 @@ if (typeof window !== 'undefined') {
 
 /** Thin wrapper so call sites don't need to know the package's snake_case API. */
 export function devalonSignal(
-  name: Parameters<typeof signal>[0],
+  name: Parameters<typeof signal.meta.emit>[0],
   params?: Record<string, unknown>,
   options?: devalon_signal_options,
 ) {
-  // No eventId is generated here: signal() mints one and uses it for both the
-  // Pixel (eventID) and the forwarded CAPI envelope, which is what dedupes them.
-  return signal(name, params, options);
+  // No eventId is generated here: signal.meta.emit() mints one and uses it for
+  // both the Pixel (eventID) and the forwarded CAPI envelope, which dedupes them.
+  return signal.meta.emit(name, params, {
+    ...(options ?? {}),
+    logs: isDevelopment,
+  });
+}
+
+/**
+ * Mirrors a tracked event into Devalon's own GTM container (private
+ * `__DS_G_DL` layer). The site's existing GA4/Ads container keeps its own
+ * `window.dataLayer` pushes; the two platforms are deliberately independent.
+ * A no-op when the GTM loader has not installed the layer.
+ */
+export function devalonGoogleSignal(
+  name: Parameters<typeof signal.google.emit>[0],
+  params?: Record<string, unknown>,
+  options?: devalon_google_emit_options,
+) {
+  return signal.google.emit(name, params, {
+    ...(options ?? {}),
+    logs: isDevelopment,
+  });
 }
 
 const SERVICE_ENTRY_KEY = 'devalon_service_entry';
