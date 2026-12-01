@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",
-    "@devalon.dev/credits": "^2.0.0",
+    "@devalon.dev/credits": "^2.0.3",
     "@payloadcms/db-sqlite": "3.85.1",
     "@payloadcms/next": "3.85.1",
     "@payloadcms/richtext-lexical": "3.85.1",

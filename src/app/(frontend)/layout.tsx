@@ -333,6 +333,12 @@ fbq('init', '${metaPixelId}');`,
                     // auto-collect them a second time.
                     autoConfig: true,
                     logs: isDevelopment,
+                    // App owns all ViewContent events; avoid duplicate conversions.
+                    auto_view_content: false,
+                    // Persist hashed matching data for EMQ across events.
+                    remember_user_data: true,
+                    // Persist a stable raw external_id for matching.
+                    auto_external_id: true,
                     ...(process.env.DEVALON_CAPI_TEST_EVENT_CODE
                       ? {
                           capi_test_event_code:
