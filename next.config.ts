@@ -4,6 +4,7 @@ import { devalonHeadersConfig } from "@devalon.dev/credits/next";
 import { devalonHeaderConfig } from "./src/lib/devalon";
 
 const nextConfig: NextConfig = {
+  serverExternalPackages: ['capi-param-builder-nodejs'],
   trailingSlash: false,
   env: {
     META_TRACKING_ENABLED: process.env.META_TRACKING_ENABLED ?? 'true',
